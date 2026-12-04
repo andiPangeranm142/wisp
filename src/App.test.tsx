@@ -1,5 +1,5 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "./App";
 
 function createLight(recipient = "Mama", text = "I love you.") {
@@ -19,6 +19,11 @@ describe("App", () => {
   beforeEach(() => {
     window.localStorage.clear();
     vi.useFakeTimers();
+  });
+
+  afterEach(() => {
+    cleanup();
+    vi.useRealTimers();
   });
 
   it("shows the empty state", () => {
@@ -58,9 +63,7 @@ describe("App", () => {
     });
     expect(screen.getByText("For Mama")).toBeInTheDocument();
     expect(screen.getByText(/Releases in/)).toBeInTheDocument();
-    expect(
-      screen.queryByText("Delivered from beyond"),
-    ).not.toBeInTheDocument();
+    expect(screen.queryByText(/Delivered from beyond on/)).not.toBeInTheDocument();
   });
 
   it("releases the light after the demo interval passes", () => {
@@ -69,7 +72,7 @@ describe("App", () => {
     act(() => {
       vi.advanceTimersByTime(31_000);
     });
-    expect(screen.getByText(/Delivered from beyond/)).toBeInTheDocument();
+    expect(screen.getByText(/Delivered from beyond on/)).toBeInTheDocument();
     expect(screen.getByText("No lights kept yet. Light your first wisp below.")).toBeInTheDocument();
   });
 
@@ -84,8 +87,10 @@ describe("App", () => {
     act(() => {
       vi.advanceTimersByTime(31_000);
     });
-    fireEvent.click(screen.getByRole("button", { name: "Copy the message" }));
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Copy the message" }));
+    });
     expect(writeText).toHaveBeenCalledWith("I love you.");
-    expect(await screen.findByText("Copied.")).toBeInTheDocument();
+    expect(screen.getByText("Copied.")).toBeInTheDocument();
   });
 });
