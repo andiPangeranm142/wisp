@@ -42,10 +42,12 @@ tests (fast-check), storage edge cases, and the main user flows.
 
 Wisp was built spec-first with Kiro Web. The spec (requirements, design,
 and tasks), steering documents, and hooks in `/.kiro` drove the build. Kiro
-Web implemented the pure release engine in `src/lib/legacy.ts` with its
-property-based tests, and a custom read-only reviewer agent checked the
-implementation against the spec. The app itself is a client-side React +
-TypeScript + Vite app with no server. Kiro user ID:
+Web implemented the pure release engine with its property-based tests in
+pull request #1, which is open for review. The engine in `main` is a
+fallback implementation of the same spec, written locally so the demo
+stayed shippable while the PR is reviewed. A custom read-only reviewer
+agent checked the implementation against the spec. The app itself is a
+client-side React + TypeScript + Vite app with no server. Kiro user ID:
 d-9067c98495.14188488-b001-7080-2050-c40b080045d9. Model used:
 qwen3-coder-next.
 
